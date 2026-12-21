@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --brand-primary: #07865F;
+    --brand-secondary: #13B981;
+    --brand-sidebar: #101A2E;
+    --brand-bg: #F4F6F9;
+    --brand-text: #172033;
+    --brand-border: #E5E7EB;
+  }
+
+  html {
+    font-family: 'Hind Siliguri', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F4F6F9;
+    color: #172033;
+  }
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle emerald dot pattern matching reference landing aesthetics */
+.bg-emerald-grid {
+  background-color: #04281D;
+  background-image: radial-gradient(rgba(19, 185, 129, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-dark-grid {
+  background-color: #080E1A;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-rtl {
+  display: flex;
+  width: max-content;
+  animation: marquee-rtl 36s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .animate-marquee-rtl,
+.marquee-wrapper:focus-within .animate-marquee-rtl {
+  animation-play-state: paused;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

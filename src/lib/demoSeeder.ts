@@ -1,0 +1,518 @@
+import { writeBatch, doc, serverTimestamp } from 'firebase/firestore';
+import { db, handleFirestoreError, OperationType } from './firebase';
+import { createSafeId } from './formatters';
+
+export const DEMO_IMAGES = {
+  panjabi: '/src/assets/images/product_panjabi_1797436352367.jpg',
+  saree: '/src/assets/images/product_jamdani_saree_1797436352916.jpg',
+  threePiece: '/src/assets/images/product_three_piece_1797436352051.jpg',
+  bag: '/src/assets/images/product_leather_bag_1797436352515.jpg',
+  shoes: '/src/assets/images/product_leather_shoes_1797436353205.jpg',
+};
+
+export async function seedStoreDemoData(storeId: string, orderPrefix = 'ORD') {
+  const batch = writeBatch(db);
+  const now = serverTimestamp();
+
+  const products = [
+    {
+      id: createSafeId('prod'),
+      name: 'প্রিমিয়াম এমব্রয়ডারি কটন পাঞ্জাবি (গাঢ় সবুজ)',
+      sku: 'PNJ-EMR-01',
+      barcode: '8801001001',
+      category: 'পাঞ্জাবি',
+      description: 'উন্নত মানের পিওর কটন কাপড়ে সূক্ষ্ম কারুকাজ করা উৎসবের পাঞ্জাবি।',
+      imageUrl: DEMO_IMAGES.panjabi,
+      purchasePrice: 820,
+      sellingPrice: 1450,
+      stockQty: 42,
+      lowStockAlert: 10,
+      size: 'L / XL',
+      color: 'গাঢ় সবুজ',
+      weightGrams: 350,
+    },
+    {
+      id: createSafeId('prod'),
+      name: 'ঢাকাই লাল-সোনালি জামদানি শাড়ি',
+      sku: 'SAR-JAM-02',
+      barcode: '8801001002',
+      category: 'শাড়ি',
+      description: 'হাতে বোনা ঐতিহ্যবাহী জামদানি শাড়ি ব্লাউজ পিসসহ।',
+      imageUrl: DEMO_IMAGES.saree,
+      purchasePrice: 1750,
+      sellingPrice: 2650,
+      stockQty: 18,
+      lowStockAlert: 8,
+      size: '১২ হাত',
+      color: 'লাল ও সোনালি',
+      weightGrams: 550,
+    },
+    {
+      id: createSafeId('prod'),
+      name: 'মিন্ট টিল বুটিক কটন থ্রি-পিস',
+      sku: 'THP-MNT-03',
+      barcode: '8801001003',
+      category: 'থ্রি-পিস',
+      description: 'আরামদায়ক সুতি ওড়না ও ম্যাচিং প্যান্টসহ আধুনিক ডিজাইনের থ্রি-পিস।',
+      imageUrl: DEMO_IMAGES.threePiece,
+      purchasePrice: 980,
+      sellingPrice: 1650,
+      stockQty: 7,
+      lowStockAlert: 10,
+      size: 'ফ্রি সাইজ',
+      color: 'মিন্ট টিল',
+      weightGrams: 480,
+    },
+    {
+      id: createSafeId('prod'),
+      name: 'হ্যান্ডক্রাফটেড জেনুইন লেদার ক্রসবডি ব্যাগ',
+      sku: 'BAG-LTH-04',
+      barcode: '8801001004',
+      category: 'ব্যাগ',
+      description: '১০০% আসল গরুর চামড়ায় তৈরি টেকসই অফিস ও ট্রাভেল মেসেঞ্জার ব্যাগ।',
+      imageUrl: DEMO_IMAGES.bag,
+      purchasePrice: 1350,
+      sellingPrice: 2290,
+      stockQty: 14,
+      lowStockAlert: 5,
+      size: 'মিডিয়াম',
+      color: 'কগন্যাক ব্রাউন',
+      weightGrams: 620,
+    },
+    {
+      id: createSafeId('prod'),
+      name: 'পলিশড এসপ্রেসো লেদার অক্সফোর্ড জুতা',
+      sku: 'SHO-OXF-05',
+      barcode: '8801001005',
+      category: 'জুতা',
+      description: 'ফরমাল ও পার্টি ওয়্যারের জন্য আরামদায়ক লেদার জুতা।',
+      imageUrl: DEMO_IMAGES.shoes,
+      purchasePrice: 1600,
+      sellingPrice: 2750,
+      stockQty: 4,
+      lowStockAlert: 6,
+      size: '41 / 42',
+      color: 'ডার্ক ব্রাউন',
+      weightGrams: 850,
+    },
+    {
+      id: createSafeId('prod'),
+      name: 'ক্লাসিক ২০০ জিএসএম কটন টি-শার্ট',
+      sku: 'TSH-COT-06',
+      barcode: '8801001006',
+      category: 'টি-শার্ট',
+      description: 'সফট ওয়াশড ১০০% কম্বেড কটন টি-শার্ট।',
+      imageUrl: '',
+      purchasePrice: 260,
+      sellingPrice: 550,
+      stockQty: 65,
+      lowStockAlert: 15,
+      size: 'M / L',
+      color: 'নেভি ব্লু',
+      weightGrams: 220,
+    },
+    {
+      id: createSafeId('prod'),
+      name: 'অ্যালোভেরা গ্লো হাইড্রেটিং ফেস ক্রিম',
+      sku: 'COS-ALV-07',
+      barcode: '8801001007',
+      category: 'কসমেটিকস',
+      description: 'সব ধরনের ত্বকের জন্য প্রাকৃতিক ময়েশ্চারাইজিং ফেস ক্রিম।',
+      imageUrl: '',
+      purchasePrice: 340,
+      sellingPrice: 650,
+      stockQty: 28,
+      lowStockAlert: 10,
+      size: '১০০ গ্রাম',
+      color: 'ন্যাচারাল',
+      weightGrams: 140,
+    },
+  ];
+
+  products.forEach((p) => {
+    batch.set(doc(db, 'stores', storeId, 'products', p.id), {
+      ...p,
+      storeId,
+      isDemo: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+
+  const categories = ['পাঞ্জাবি', 'শাড়ি', 'থ্রি-পিস', 'টি-শার্ট', 'জুতা', 'ব্যাগ', 'কসমেটিকস'];
+  categories.forEach((cat) => {
+    const cid = createSafeId('cat');
+    batch.set(doc(db, 'stores', storeId, 'categories', cid), {
+      id: cid,
+      storeId,
+      name: cat,
+      isDemo: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+
+  const customers = [
+    {
+      id: createSafeId('cust'),
+      name: 'নাসরিন আক্তার',
+      phone: '+8801712345678',
+      address: 'বাসা ১৪, রোড ৬, মিরপুর ১০',
+      district: 'ঢাকা',
+      upazila: 'মিরপুর',
+      totalOrders: 5,
+      deliveredOrders: 5,
+      returnedOrders: 0,
+      cancelledOrders: 0,
+      totalSpent: 9850,
+      tags: ['ভিআইপি', 'রেগুলার'],
+    },
+    {
+      id: createSafeId('cust'),
+      name: 'আরিফ হোসেন',
+      phone: '+8801819345723',
+      address: 'কলেজ রোড, হাটহাজারী',
+      district: 'চট্টগ্রাম',
+      upazila: 'হাটহাজারী',
+      totalOrders: 4,
+      deliveredOrders: 2,
+      returnedOrders: 2,
+      cancelledOrders: 0,
+      totalSpent: 5420,
+      tags: ['সতর্কতা'],
+    },
+    {
+      id: createSafeId('cust'),
+      name: 'তানজিলা আক্তার',
+      phone: '+8801911456890',
+      address: 'সাতমসজিদ রোড, ধানমন্ডি',
+      district: 'ঢাকা',
+      upazila: 'ধানমন্ডি',
+      totalOrders: 3,
+      deliveredOrders: 3,
+      returnedOrders: 0,
+      cancelledOrders: 0,
+      totalSpent: 6150,
+      tags: ['বিশ্বস্ত'],
+    },
+    {
+      id: createSafeId('cust'),
+      name: 'কামরুল হাসান',
+      phone: '+8801674223110',
+      address: 'শিববাড়ি মোড়, সোনাডাঙ্গা',
+      district: 'খুলনা',
+      upazila: 'সোনাডাঙ্গা',
+      totalOrders: 2,
+      deliveredOrders: 1,
+      returnedOrders: 0,
+      cancelledOrders: 1,
+      totalSpent: 2870,
+      tags: [],
+    },
+  ];
+
+  customers.forEach((c) => {
+    batch.set(doc(db, 'stores', storeId, 'customers', c.id), {
+      ...c,
+      storeId,
+      isDemo: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+
+  const orders = [
+    {
+      id: createSafeId('ord'),
+      orderNumber: `#${orderPrefix}-101`,
+      customerId: customers[1].id,
+      customerName: 'আরিফ হোসেন',
+      customerPhone: '+8801819345723',
+      address: 'কলেজ রোড, হাটহাজারী, চট্টগ্রাম',
+      district: 'চট্টগ্রাম',
+      upazila: 'হাটহাজারী',
+      source: 'facebook',
+      items: [{ productId: products[1].id, name: products[1].name, sku: products[1].sku, quantity: 1, unitPrice: 2650, purchasePrice: 1750, total: 2650 }],
+      subtotal: 2650,
+      discount: 0,
+      deliveryCharge: 120,
+      advancePaid: 0,
+      totalAmount: 2770,
+      paymentMethod: 'cod',
+      status: 'Pending',
+      fraudScore: 48,
+      riskLevel: 'High Risk',
+      callAttempts: 1,
+      callHistory: [{ timestamp: 'আজ, ১০:১৫ AM', outcome: 'no_answer', note: 'রিসিভ করেননি, আবার কল দিতে হবে', agentName: 'সিস্টেম' }],
+      stockDeducted: false,
+      notes: 'বিকালে ডেলিভারি দিতে বলেছেন',
+    },
+    {
+      id: createSafeId('ord'),
+      orderNumber: `#${orderPrefix}-102`,
+      customerId: customers[2].id,
+      customerName: 'তানজিলা আক্তার',
+      customerPhone: '+8801911456890',
+      address: 'সাতমসজিদ রোড, ধানমন্ডি, ঢাকা',
+      district: 'ঢাকা',
+      upazila: 'ধানমন্ডি',
+      source: 'messenger',
+      items: [{ productId: products[2].id, name: products[2].name, sku: products[2].sku, quantity: 1, unitPrice: 1650, purchasePrice: 980, total: 1650 }],
+      subtotal: 1650,
+      discount: 0,
+      deliveryCharge: 60,
+      advancePaid: 0,
+      totalAmount: 1710,
+      paymentMethod: 'cod',
+      status: 'Pending',
+      fraudScore: 10,
+      riskLevel: 'Low Risk',
+      callAttempts: 0,
+      callHistory: [],
+      stockDeducted: false,
+      notes: '',
+    },
+    {
+      id: createSafeId('ord'),
+      orderNumber: `#${orderPrefix}-103`,
+      customerId: customers[3].id,
+      customerName: 'কামরুল হাসান',
+      customerPhone: '+8801674223110',
+      address: 'শিববাড়ি মোড়, সোনাডাঙ্গা, খুলনা',
+      district: 'খুলনা',
+      upazila: 'সোনাডাঙ্গা',
+      source: 'whatsapp',
+      items: [{ productId: products[0].id, name: products[0].name, sku: products[0].sku, quantity: 2, unitPrice: 1450, purchasePrice: 820, total: 2900 }],
+      subtotal: 2900,
+      discount: 100,
+      deliveryCharge: 120,
+      advancePaid: 0,
+      totalAmount: 2920,
+      paymentMethod: 'cod',
+      status: 'Confirmed',
+      fraudScore: 18,
+      riskLevel: 'Low Risk',
+      callAttempts: 1,
+      callHistory: [{ timestamp: 'আজ, ১১:০৫ AM', outcome: 'confirmed', note: 'ফোনে কনফার্ম করেছেন', agentName: 'মালিক' }],
+      stockDeducted: true,
+      notes: 'গিফট র‍্যাপ লাগবে',
+    },
+    {
+      id: createSafeId('ord'),
+      orderNumber: `#${orderPrefix}-104`,
+      customerId: customers[0].id,
+      customerName: 'নাসরিন আক্তার',
+      customerPhone: '+8801712345678',
+      address: 'বাসা ১৪, রোড ৬, মিরপুর ১০, ঢাকা',
+      district: 'ঢাকা',
+      upazila: 'মিরপুর',
+      source: 'website',
+      items: [{ productId: products[3].id, name: products[3].name, sku: products[3].sku, quantity: 1, unitPrice: 2290, purchasePrice: 1350, total: 2290 }],
+      subtotal: 2290,
+      discount: 0,
+      deliveryCharge: 60,
+      advancePaid: 0,
+      totalAmount: 2350,
+      paymentMethod: 'cod',
+      status: 'In Transit',
+      courierName: 'Steadfast',
+      trackingCode: 'SF-849201',
+      fraudScore: 8,
+      riskLevel: 'Low Risk',
+      callAttempts: 1,
+      stockDeducted: true,
+      notes: '',
+    },
+    {
+      id: createSafeId('ord'),
+      orderNumber: `#${orderPrefix}-105`,
+      customerId: customers[0].id,
+      customerName: 'নাসরিন আক্তার',
+      customerPhone: '+8801712345678',
+      address: 'বাসা ১৪, রোড ৬, মিরপুর ১০, ঢাকা',
+      district: 'ঢাকা',
+      upazila: 'মিরপুর',
+      source: 'facebook',
+      items: [{ productId: products[4].id, name: products[4].name, sku: products[4].sku, quantity: 1, unitPrice: 2750, purchasePrice: 1600, total: 2750 }],
+      subtotal: 2750,
+      discount: 0,
+      deliveryCharge: 60,
+      advancePaid: 500,
+      totalAmount: 2810,
+      paymentMethod: 'bkash',
+      status: 'Delivered',
+      courierName: 'Pathao',
+      trackingCode: 'PT-773120',
+      fraudScore: 6,
+      riskLevel: 'Low Risk',
+      callAttempts: 1,
+      stockDeducted: true,
+      notes: 'অগ্রিম ৫০০ টাকা বিকাশে পাওয়া গেছে',
+    },
+    {
+      id: createSafeId('ord'),
+      orderNumber: `#${orderPrefix}-106`,
+      customerId: customers[1].id,
+      customerName: 'আরিফ হোসেন',
+      customerPhone: '+8801819345723',
+      address: 'কলেজ রোড, হাটহাজারী, চট্টগ্রাম',
+      district: 'চট্টগ্রাম',
+      upazila: 'হাটহাজারী',
+      source: 'phone',
+      items: [{ productId: products[5].id, name: products[5].name, sku: products[5].sku, quantity: 2, unitPrice: 550, purchasePrice: 260, total: 1100 }],
+      subtotal: 1100,
+      discount: 0,
+      deliveryCharge: 120,
+      advancePaid: 0,
+      totalAmount: 1220,
+      paymentMethod: 'cod',
+      status: 'Returned',
+      courierName: 'RedX',
+      trackingCode: 'RX-302911',
+      fraudScore: 48,
+      riskLevel: 'High Risk',
+      callAttempts: 2,
+      stockDeducted: false,
+      notes: 'কাস্টমার ফোন ধরেননি, রিটার্ন এসেছে',
+    },
+  ];
+
+  orders.forEach((o) => {
+    batch.set(doc(db, 'stores', storeId, 'orders', o.id), {
+      ...o,
+      storeId,
+      isDemo: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+
+  // Courier Parcels
+  const parcels = [
+    {
+      id: createSafeId('pcl'),
+      orderId: orders[3].id,
+      orderNumber: orders[3].orderNumber,
+      courier: 'Steadfast',
+      trackingCode: 'SF-849201',
+      recipientName: orders[3].customerName,
+      recipientPhone: orders[3].customerPhone,
+      expectedCod: 2350,
+      receivedCod: 0,
+      courierCharge: 60,
+      status: 'In Transit',
+      reconciliationStatus: 'pending',
+      mode: 'demo',
+    },
+    {
+      id: createSafeId('pcl'),
+      orderId: orders[4].id,
+      orderNumber: orders[4].orderNumber,
+      courier: 'Pathao',
+      trackingCode: 'PT-773120',
+      recipientName: orders[4].customerName,
+      recipientPhone: orders[4].customerPhone,
+      expectedCod: 2310,
+      receivedCod: 2210,
+      courierCharge: 60,
+      status: 'Delivered',
+      reconciliationStatus: 'short',
+      mode: 'demo',
+    },
+  ];
+
+  parcels.forEach((pcl) => {
+    batch.set(doc(db, 'stores', storeId, 'courier_parcels', pcl.id), {
+      ...pcl,
+      storeId,
+      isDemo: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+
+  // Financial Ledger entries
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const txs = [
+    {
+      id: createSafeId('tx'),
+      type: 'income',
+      category: 'প্রোডাক্ট বিক্রি',
+      amount: 2810,
+      description: `${orders[4].orderNumber} ডেলিভারি আয়`,
+      referenceId: orders[4].id,
+      date: todayStr,
+    },
+    {
+      id: createSafeId('tx'),
+      type: 'expense',
+      category: 'বিজ্ঞাপন (Facebook Boost)',
+      amount: 1200,
+      description: 'জামদানি ও পাঞ্জাবি ক্যাম্পেইন খরচ',
+      referenceId: 'demo_ad_1',
+      date: todayStr,
+    },
+    {
+      id: createSafeId('tx'),
+      type: 'expense',
+      category: 'প্যাকেজিং ও অফিস',
+      amount: 450,
+      description: 'পলি ব্যাগ, বক্স ও টেপ ক্রয়',
+      referenceId: 'demo_pkg_1',
+      date: todayStr,
+    },
+  ];
+
+  txs.forEach((t) => {
+    batch.set(doc(db, 'stores', storeId, 'transactions', t.id), {
+      ...t,
+      storeId,
+      isDemo: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  });
+
+  // Demo Inbox Conversation
+  const convId = createSafeId('conv');
+  batch.set(doc(db, 'stores', storeId, 'conversations', convId), {
+    id: convId,
+    storeId,
+    channel: 'messenger',
+    customerName: 'ফারহানা ইয়াসমিন',
+    customerPhone: '+8801755889900',
+    lastMessage: 'আসসালামু আলাইকুম, লাল জামদানি শাড়িটা কি স্টকে আছে? ঢাকার মধ্যে ডেলিভারি চার্জ কত?',
+    unreadCount: 1,
+    status: 'open',
+    assignedAgent: 'সাপোর্ট টিম',
+    tags: ['নতুন কাস্টমার'],
+    isDemo: true,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const msgId = createSafeId('msg');
+  batch.set(doc(db, 'stores', storeId, 'conversations', convId, 'messages', msgId), {
+    id: msgId,
+    storeId,
+    sender: 'customer',
+    senderName: 'ফারহানা ইয়াসমিন',
+    text: 'আসসালামু আলাইকুম, লাল জামদানি শাড়িটা কি স্টকে আছে? ঢাকার মধ্যে ডেলিভারি চার্জ কত?',
+    timestampLabel: '১০ মিনিট আগে',
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  // Update store demoSeeded flag & nextOrderNumber
+  batch.update(doc(db, 'stores', storeId), {
+    demoSeeded: true,
+    nextOrderNumber: 107,
+    updatedAt: now,
+  });
+
+  try {
+    await batch.commit();
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `stores/${storeId}`);
+  }
+}

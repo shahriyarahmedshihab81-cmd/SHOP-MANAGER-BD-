@@ -1,0 +1,8 @@
+{
+  "name": "ShopManager BD",
+  "description": "বাংলাদেশের অনলাইন ব্যবসায়ী, ফেসবুক সেলার ও দোকান মালিকদের জন্য সম্পূর্ণ Multi-Tenant E-commerce SaaS Management Platform।",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
